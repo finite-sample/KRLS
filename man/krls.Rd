@@ -175,6 +175,14 @@ indicators, so two observations differing in one category contribute
 a Hamming distance. Continuous columns are still standardized to
 \code{sd = 1}.
 
+Derivatives have one column per level, named by variable and level,
+after the columns for the continuous predictors. With
+\code{binary = TRUE}, a variable with two levels gets first
+differences: each level's column holds the change in the prediction from
+switching to that level from the other, so the two columns are equal with
+opposite signs. Variables with three or more levels keep the pointwise
+derivative with respect to each level's indicator.
+
 There is no autodetection. Pass \code{cat_columns = integer(0)} (or
 \code{character(0)}) to acknowledge that you have looked at \var{X}
 and nothing is categorical; this silences the heuristic warning.

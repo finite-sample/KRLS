@@ -29,7 +29,9 @@ function(x, conf.int = TRUE, conf.level = 0.95, ...)
     }
 
     out <- data.frame(
-      term      = colnames(x$X),
+      # Derivatives follow the processed design, whose columns differ from
+      # those of x$X when cat_columns expands a factor.
+      term      = colnames(x$avgderivatives),
       estimate  = est,
       std.error = se,
       statistic = tval,
@@ -120,7 +122,7 @@ function(x, data = NULL, ...)
     .fitted   <- as.numeric(x$fitted)
     .resid    <- as.numeric(x$y) - .fitted
     derivs    <- as.matrix(x$derivatives)
-    colnames(derivs) <- paste0(".dy_d_", colnames(x$X))
+    colnames(derivs) <- paste0(".dy_d_", colnames(x$derivatives))
 
     if (is.null(data)) {
       out <- data.frame(.fitted = .fitted, .resid = .resid,

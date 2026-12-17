@@ -19,15 +19,29 @@ function(x,
           stop("length(probs) must be 2")
         }
         
+        # columns declared in cat_columns: shown by level, and held at
+        # their most frequent level when other predictors vary
+        is_cat <- seq_len(d) %in% x$prep$cat_idx
+
        # check setx
         if(is.numeric(setx)){
           if(length(setx)!=d){
            stop("length(setx) must be equal to number of predictors") 
           }
+          if(any(is_cat) && !all(vapply(seq_len(d),function(j) is.numeric(.raw_col(x$X,j)),logical(1)))){
+           stop("setx must be one of mean or median when X has non-numeric predictors")
+          }
+          setx <- as.list(setx)
          } else {
            if(length(setx)!=1){stop("setx must be one of mean or median")}
            if(sum(setx %in% c("mean","median"))<1){stop("setx must be one of mean or median")}
-           setx <- apply(x$X,2,setx)
+           setfun <- if(setx=="mean") mean else stats::median
+           setx <- lapply(seq_len(d),function(j){
+             col <- .raw_col(x$X,j)
+             if(is_cat[j]){
+               col[match(names(which.max(table(as.character(col)))),as.character(col))]
+             } else setfun(col)
+           })
           }
         
 nplots <- 0
@@ -47,16 +61,17 @@ if(2 %in% which){ nplots <- nplots + d}
         if(is.null(x$derivatives)){
           cat("recompute krls x with krls(...,derivative = TRUE) to plot marginal effects\n")
          } else {
-          colnames(x$derivatives) <- colnames(x$X)
+          # with cat_columns there is one derivative per dummy, already named
+          if(!any(is_cat)) colnames(x$derivatives) <- colnames(x$X)
          
           if(1 %in% which){ # histograms of partial derivatives
-          form <-  as.formula(paste("~",paste(colnames(x$derivatives),collapse="+"),sep=""))
+          form <-  as.formula(paste("~",paste(vapply(colnames(x$derivatives),function(v) deparse(as.name(v),backtick=TRUE),""),collapse="+"),sep=""))
           
           #require(lattice)
           requireNamespace("lattice", quietly = TRUE)
           
           print(lattice::histogram(form,
-                    data=data.frame(x$derivatives),
+                    data=data.frame(x$derivatives,check.names=FALSE),
                     breaks=NULL,
                     main=main
                     ,...)
@@ -66,34 +81,39 @@ if(2 %in% which){ nplots <- nplots + d}
          }
           
           if(2 %in% which){  # conditional expectation plots
-             lengthunique    <- function(x){length(unique(x))}
-             # vector with positions of binary variables
-             binaryindicator <- which(apply(x$X,2,lengthunique)==2)
-             quantiles <-  apply(x$X,2,quantile,probs=probs)     
-             
               for(i in 1:d){
+                col <- .raw_col(x$X,i)
                 
-                if(i %in% binaryindicator){ # E[Y|X] for binary Xs
-                  Xi <- c(min(x$X[,i]),max(x$X[,i]))
-                  Newdata <- matrix(rep(setx,2),ncol=d,byrow=T)
-                  Newdata[,i] <- Xi
-                  
+                if(is_cat[i]){ # E[Y|X] at each observed level
+                  lev <- x$prep$cat_levels[[match(i,x$prep$cat_idx)]]
+                  lev <- lev[lev %in% as.character(col)]
+                  Xi  <- col[match(lev,as.character(col))]
+                } else if(length(unique(col))==2){ # E[Y|X] for binary Xs
+                  Xi <- c(min(col),max(col))
                 } else {
                 # E[Y|X] plots for cont Xs
-                Xi <- seq(quantiles[1,i],quantiles[2,i],length.out=nvalues)
-                Newdata <- matrix(rep(setx,nvalues),ncol=d,byrow=T)
-                Newdata[,i] <- Xi
+                  q  <- quantile(col,probs=probs)
+                  Xi <- seq(q[[1]],q[[2]],length.out=nvalues)
                 }
+                # a data frame can hold factor and numeric columns together
+                Newdata      <- lapply(setx,rep,times=length(Xi))
+                Newdata[[i]] <- Xi
+                names(Newdata) <- colnames(x$X)
+                Newdata <- data.frame(Newdata,check.names=FALSE,stringsAsFactors=FALSE)
+                if(!any(is_cat)) Newdata <- as.matrix(Newdata)
+                at <- if(is_cat[i]) seq_along(Xi) else Xi
                 pout      <- predict(x,newdata=Newdata,se=TRUE)
                 Ylo <- pout$fit-1.96*pout$se
                 Yhi <- pout$fit+1.96*pout$se
-                plot(y=pout$fit,x=Xi,
+                plot(y=pout$fit,x=at,
+                     xaxt=if(is_cat[i]) "n" else "s",
                      xlab=colnames(x$X)[i],
                      ylab=c("E[Y|X]"),
                      ylim=c(min(Ylo) -.25*sqrt(var(pout$fit)),
                             max(Yhi))+.25*sqrt(var(pout$fit)),pch=19
                      )
-                arrows(x0=Xi,y0=Ylo,y1=Yhi,length = 0)
+                if(is_cat[i]) axis(1,at=at,labels=lev)
+                arrows(x0=at,y0=Ylo,y1=Yhi,length = 0)
                 
               }
           }  

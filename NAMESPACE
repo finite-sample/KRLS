@@ -10,7 +10,7 @@ export(b_maxvarK,
        plot.krls)
 
 importFrom("grDevices", "devAskNewPage")
-importFrom("graphics", "arrows", "par", "plot")
+importFrom("graphics", "arrows", "axis", "par", "plot")
 importFrom("stats", "as.formula", "contrasts", "dist", "kmeans",
            "model.frame", "model.matrix", "model.response", "na.omit",
            "na.pass", "optimize", "predict", "pt", "qt", "quantile",

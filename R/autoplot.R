@@ -13,14 +13,15 @@ function(object, ...)
     if (is.null(object$derivatives))
       stop("\n autoplot() requires marginal effects; refit with krls(..., derivative = TRUE)\n")
 
+    # Column names come from the processed design (one per dummy when
+    # cat_columns expands a factor), not from object$X.
     derivs <- as.matrix(object$derivatives)
-    colnames(derivs) <- colnames(object$X)
     long <- do.call(rbind, lapply(colnames(derivs), function(j)
       data.frame(term = j, dy_dx = derivs[, j], stringsAsFactors = FALSE)))
     long$term <- factor(long$term, levels = colnames(derivs))
 
     ame <- data.frame(
-      term     = factor(colnames(object$X), levels = colnames(object$X)),
+      term     = factor(colnames(derivs), levels = colnames(derivs)),
       estimate = as.numeric(object$avgderivatives),
       stringsAsFactors = FALSE
     )

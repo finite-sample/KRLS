@@ -1,3 +1,36 @@
+# KRLS 1.7-3
+
+Fixes how marginal effects are labelled when `cat_columns` is used.
+Results without `cat_columns` are unchanged. With `cat_columns`, the fit
+itself (coefficients, fitted values, `lambda`) was correct and is
+unchanged.
+
+## Bug fixes
+
+* First differences for binary predictors are now stored under the right
+  variable when `cat_columns` expands a factor. Previously they could be
+  written to another column: with a factor listed before a binary
+  treatment, the treatment effect appeared under one of the factor's
+  dummies, in `avgderivatives`, `derivatives`, `var.avgderivatives`,
+  `binaryindicator` and `summary()`. **Marginal effects from fits that
+  used `cat_columns` in 1.7-0 to 1.7-2 together with a binary predictor
+  should be re-run.** Reported, with a first fix, by gaurav (GitHub:
+  soodoku).
+
+* A variable with two levels can now be listed in `cat_columns`. A 0/1
+  variable used to get its effect under the wrong level, with the wrong
+  sign, and a two-level factor stopped with an error. Both levels now get
+  the first difference from switching to that level, so they are equal
+  with opposite signs.
+
+* `tidy()`, `augment()`, `autoplot()` and `plot()` now work with
+  `cat_columns`. They used the column names of the original `X` for the
+  expanded columns, which gave an error or, in `tidy()`, could repeat the
+  wrong names. `plot()` shows the prediction at each level of a
+  categorical predictor.
+
+* `tidy()` and `autoplot()` also work when `X` has no column names.
+
 # KRLS 1.7-2
 
 Fixes two bugs. Both were also present in earlier releases, back to

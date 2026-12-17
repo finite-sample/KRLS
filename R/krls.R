@@ -157,9 +157,9 @@ function(     X=NULL,
       # input space. For continuous columns this is the original sd
       # (matching legacy behavior). For sqrt(0.5)-one-hot columns this
       # is 1/sqrt(0.5) so the chain-rule division gives a derivative
-      # per unit change in the underlying 0/1 indicator; fdskrls()
-      # overwrites the AME for these columns with the actual
-      # prediction difference, which is the interpretable quantity.
+      # per unit change in the underlying 0/1 indicator. For variables
+      # with two levels, fdskrls() then replaces the derivatives with
+      # the actual prediction difference.
       X.init <- X_input_raw
       X.init.sd <- rep(NA_real_, d)
       cont_block <- seq_along(.prep$cont_idx)
