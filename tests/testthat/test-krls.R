@@ -8,7 +8,7 @@ test_that("krls() returns the expected structure on linear data", {
                       "sigma", "lambda", "R2", "derivatives",
                       "avgderivatives", "var.avgderivatives",
                       "vcov.c", "vcov.fitted", "binaryindicator",
-                      "lambda_method"),
+                      "lambda_method", "whichkernel"),
                ignore.order = TRUE)
   expect_length(fit$fitted, length(d$y))
   expect_gt(fit$R2, 0.9)

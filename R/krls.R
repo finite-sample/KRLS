@@ -309,11 +309,10 @@ function(     X=NULL,
           }
         }
 
-        # Rescale fitted, Looe, R2 to original units. Looe matches the
-        # exact path's convention: sum-of-squared standardized LOO
-        # residuals times y.init.sd.
+        # Rescale fitted, Looe, R2 to original units. Looe is a sum of
+        # squared errors, so it scales with the outcome variance.
         yfitted <- as.matrix(yfitted_std * y.init.sd + y.init.mean)
-        Looe    <- nys$Looe_std * y.init.sd
+        Looe    <- nys$Looe_std * y.init.sd^2
         R2      <- 1 - (var(y.init - yfitted) / (y.init.sd^2))
 
         binaryindicator <- matrix(FALSE, 1, d)
@@ -338,6 +337,7 @@ function(     X=NULL,
           vcov.fitted        = NULL,
           binaryindicator    = binaryindicator,
           lambda_method      = lambda_method,
+          whichkernel        = whichkernel,
           # Nystrom-specific fields
           approx             = "nystrom",
           landmarks          = nys$landmarks,
@@ -372,13 +372,11 @@ function(     X=NULL,
       }
 
       # kernel matrix
-      K <- NULL
-      if(whichkernel=="gaussian"){ K <- gausskernel(X,sigma=sigma)}
-      if(whichkernel=="linear"){K <- tcrossprod(X)}
-      if(whichkernel=="poly2"){K <- (tcrossprod(X)+1)^2}
-      if(whichkernel=="poly3"){K <- (tcrossprod(X)+1)^3}
-      if(whichkernel=="poly4"){K <- (tcrossprod(X)+1)^4}
-      if(is.null(K)){stop("No valid Kernel specified")}
+      K <- if (whichkernel == "gaussian") {
+        gausskernel(X, sigma = sigma)
+      } else {
+        .poly_kernel(X, whichkernel = whichkernel)
+      }
 
       # eigenvalue decomposition
       Eigenobject <- eigen(K, symmetric = TRUE)
@@ -485,7 +483,8 @@ function(     X=NULL,
          vcov.c      <- NULL
          vcov.fitted <- NULL
       }
-      Looe        <- out$Le*y.init.sd
+      # (a sum of squared errors scales with the outcome variance)
+      Looe        <- out$Le*y.init.sd^2
       # R square
       R2 <- 1-(var(y.init-yfitted)/(y.init.sd^2))
 
@@ -511,7 +510,8 @@ function(     X=NULL,
              vcov.c=vcov.c,
              vcov.fitted=vcov.fitted,
              binaryindicator=binaryindicator,
-             lambda_method=lambda_method
+             lambda_method=lambda_method,
+             whichkernel=whichkernel
             )
   class(z) <- "krls"
 

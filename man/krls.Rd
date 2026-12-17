@@ -245,11 +245,12 @@ A few other kernels are also implemented, but derivatives are currently not supp
 A list object of class \code{krls} with the following elements:
   \item{K}{\var{N} by \var{N} matrix of pairwise kernel distances between observations.}
   \item{coeffs }{\var{N} by 1 vector of choice coefficients \var{c}.}
-  \item{Le}{scalar with sum of squared leave-one-out errors.}
+  \item{Looe}{scalar with the sum of squared leave-one-out errors, in squared units of the outcome. Divide by \var{N} for the leave-one-out mean squared error. Versions before 1.7-2 reported this value too small by a factor of \code{sd(y)}.}
   \item{fitted}{\var{N} by 1 vector of fitted values.}
   \item{X}{original \var{N} by \var{D} predictor data matrix.}
   \item{y}{original \var{N} by 1 matrix of values of the outcome variable.} 
   \item{sigma}{scalar with value of bandwidth, \eqn{\sigma^2}{sigma^2}, used for the Gaussian kernel.}   
+  \item{whichkernel}{the kernel the model was fit with. \code{\link{predict.krls}} uses the same kernel.}
   \item{lambda}{scalar with value of regularization parameter, \eqn{\lambda}{lambda}, used (user specified or based on leave-one-out cross-validation).}  
   \item{R2}{scalar with value of R-squared}
   \item{vcov.c}{Variance covariance matrix for choice coefficients (\var{N} by \var{N} for exact KRLS; \var{m} by \var{m} conditional approximate covariance under \code{approx = "nystrom"}; \code{NULL} unless \code{vcov=TRUE} is specified).}

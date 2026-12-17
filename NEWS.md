@@ -1,3 +1,37 @@
+# KRLS 1.7-2
+
+Fixes two bugs. Both were also present in earlier releases, back to
+1.0-0 (the `glance()` part dates from when that method was added).
+Coefficients, fitted values, marginal effects, standard errors and the
+selected `lambda` from `krls()` are unchanged.
+
+## Bug fixes
+
+* `predict()` now uses the kernel the model was fit with. Previously it
+  always built a Gaussian kernel, so predictions and their standard
+  errors were wrong after fits with `whichkernel = "linear"`, `"poly2"`,
+  `"poly3"` or `"poly4"`. Predictions from Gaussian fits (the default)
+  were correct and do not change. Fits now carry a `whichkernel` field.
+  For fits saved by earlier versions, `predict()` recovers the kernel
+  from the stored kernel matrix.
+
+* `Looe` is now the sum of squared leave-one-out errors in squared
+  outcome units, as documented. Previously the standardized sum was
+  multiplied by `sd(y)` instead of `var(y)`, under both the exact and
+  the Nystrom path. **Reported values therefore differ from earlier
+  versions by a factor of `sd(y)`**, including the value printed in
+  Ferwerda, Hainmueller and Hazlett (2017). The search for `lambda` uses
+  the standardized loss and was not affected.
+
+* `glance()` now reports `loo_mse` as `Looe / n`. Previously it returned
+  the square of the (mis-scaled) sum. `glance()` also corrects the scale
+  for fits saved by earlier versions.
+
+## Documentation
+
+* `?krls` lists the leave-one-out element under its actual name, `Looe`
+  (it was documented as `Le`).
+
 # KRLS 1.7-1
 
 Test-only patch to clear the CRAN "Additional issues" MKL check.

@@ -55,16 +55,14 @@ function(object, newdata, se.fit = FALSE, ...) {
     attr(newdata_proc, "scaled:scale")  <- NULL
   }
 
-  nn <- nrow(newdata_proc)
   if (is_nystrom) {
     anchors  <- object$landmarks       # already in standardized/processed space
     newdataK <- .gauss_cross_kernel(newdata_proc, anchors, object$sigma)
   } else {
     anchors  <- X_anchor
-    newdataK <- matrix(
-      gausskernel(rbind(newdata_proc, anchors),
-                  sigma = object$sigma)[1:nn, (nn + 1):(nn + nrow(anchors))],
-      nrow = nn, byrow = FALSE)
+    newdataK <- .cross_kernel(newdata_proc, anchors,
+                              whichkernel = .fit_kernel(object, anchors),
+                              sigma = object$sigma)
   }
 
   yfitted <- newdataK %*% object$coeffs

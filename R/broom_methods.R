@@ -84,7 +84,8 @@ function(x, ...)
     } else {
       NA_real_
     }
-    looe_mean <- if (!is.null(x$Looe)) mean(x$Looe^2) else NA_real_
+    # Looe is already a sum of squared errors, so the MSE is Looe / n.
+    looe_mean <- .loo_sse(x) / n
 
     is_nys     <- !is.null(x$approx) && x$approx == "nystrom"
     approx_lbl <- if (is.null(x$approx)) "none" else x$approx
