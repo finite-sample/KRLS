@@ -80,6 +80,14 @@ the LOO-vs-GCV trade-off for selecting $\lambda$.
 
 ## What's new since 1.1-0
 
+* **Bug fixes (1.7-2, 1.7-3)** — `predict()` uses the correct kernel
+  after linear and polynomial fits; `Looe` and `glance()`'s `loo_mse`
+  are on the correct scale; effects of two-level variables are
+  reported under the right name and sign when `cat_columns` is used.
+  If you combined `cat_columns` with a two-level variable in 1.7-0 to
+  1.7-2, please re-run your marginal effects.
+* **`cat_columns` (1.7-0)** — one-hot encoding for categorical
+  predictors, and a new default for `sigma`.
 * **`approx = "nystrom"` (1.4-0)** — explicit low-rank fit path
   with analytical SEs for predictions and AMEs. Random and k-means
   landmark selection.

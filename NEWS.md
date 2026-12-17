@@ -31,6 +31,11 @@ unchanged.
 
 * `tidy()` and `autoplot()` also work when `X` has no column names.
 
+## Documentation
+
+* `?krls` no longer lists a `"poly1"` kernel, which was never available.
+  Use `"linear"`.
+
 # KRLS 1.7-2
 
 Fixes two bugs. Both were also present in earlier releases, back to

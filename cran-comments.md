@@ -1,6 +1,54 @@
 # cran-comments.md
 
-## Submission notes for KRLS 1.7-1
+## Submission notes for KRLS 1.7-3
+
+This is a bug-fix release. It supersedes 1.7-1, the version on CRAN;
+1.7-2 was only released on GitHub.
+
+### What changed
+
+* `predict()` used a Gaussian kernel even when the model was fit with
+  `whichkernel = "linear"`, `"poly2"`, `"poly3"` or `"poly4"`. It now
+  uses the kernel of the fit. Predictions from Gaussian fits (the
+  default) are unchanged.
+* The `Looe` element (sum of squared leave-one-out errors) was rescaled
+  by `sd(y)` instead of `var(y)`, and `glance()` squared it to obtain
+  `loo_mse`. Both are now in the documented units.
+* With `cat_columns`, first differences for binary predictors could be
+  stored under the wrong column. They are now stored under the right
+  one, and `tidy()`, `augment()`, `plot()` and `autoplot()` handle the
+  expanded columns.
+
+No function was added to or removed from the exports, and no signature
+changed. Fit objects gain one element, `whichkernel`.
+
+### Test environments
+
+* macOS 27.2.1, aarch64, local: R 4.4.2
+* GitHub Actions: macOS and Windows (R 4.6.2), Ubuntu (R-devel
+  2026-12-15 r91103, R 4.6.2 and R 4.5.3)
+
+### R CMD check results
+
+GitHub Actions: 0 errors, 0 warnings, 0 notes on all five platforms.
+
+Local `R CMD check --as-cran`: 0 errors, 0 warnings, 2 notes, both from
+the local machine:
+
+* "unable to verify current time" (no access to the time service).
+* HTML validation messages such as "<main> is not recognized", from the
+  2006 version of HTML Tidy that ships with macOS.
+
+### Reverse dependencies
+
+We ran `R CMD check` on both reverse dependencies, `InfluenceBorrowing`
+(0.1.0) and `qqkrls` (1.0.0), with KRLS 1.7-1 and with 1.7-3. Both
+return Status: OK with either version, and the output of their examples
+is identical. Neither uses `Looe`, `glance()` or `cat_columns`.
+
+---
+
+## Submission notes for KRLS 1.7-1 (previous release)
 
 This is a test-only patch that resolves the "Additional issues" MKL
 check flagged for 1.7-0
@@ -48,7 +96,7 @@ patch touches only a test file, revdep behaviour is unaffected.
 
 ---
 
-## Submission notes for KRLS 1.7-0 (previous release)
+## Submission notes for KRLS 1.7-0
 
 This release brings CRAN up to date with a substantial line of
 development since the last published version (1.1-0, 2026-04-30).

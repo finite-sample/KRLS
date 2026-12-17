@@ -32,7 +32,7 @@ For the formula interface (added in 1.2-0): a two-sided formula of the form \cod
 For the formula interface: a \code{data.frame} containing the variables referenced in the formula. Required when \code{X} is a formula; ignored otherwise.
 }
   \item{whichkernel}{
-String vector that specifies which kernel should be used. Must be one of \code{gaussian}, \code{linear}, \code{poly1}, \code{poly2}, \code{poly3}, or \code{poly4} (see details). Default is \code{gaussian}.
+String vector that specifies which kernel should be used. Must be one of \code{gaussian}, \code{linear}, \code{poly2}, \code{poly3}, or \code{poly4} (see details). Default is \code{gaussian}.
 }
   \item{lambda}{
 A positive scalar that specifies the \eqn{\lambda}{lambda} parameter for the regularizer (see details). It governs the tradeoff between model fit and complexity. By default, this parameter is chosen by minimizing the sum of the squared leave-one-out errors.
@@ -246,7 +246,7 @@ If \code{derivative=TRUE} is specified, \code{krls} also computes the pointwise 
 
 If \code{binary=TRUE} is also specified, the function will identify binary predictors and return first differences for these predictors instead of partial derivatives. First differences are computed going from the minimum to the maximum value of each binary predictor. Note that first differences are more appropriate to summarize the effects for binary predictors (see Hainmueller and Hazlett (2014) for details). 
 
-A few other kernels are also implemented, but derivatives are currently not supported for these: "linear": \eqn{k(x_i,x_j)=x_i'x_j}, "poly1", "poly2", "poly3", "poly4" are polynomial kernels based on  \eqn{k(x_i,x_j)=(x_i'x_j +1)^p} where \eqn{p} is the order.
+A few other kernels are also implemented, but derivatives are currently not supported for these: "linear": \eqn{k(x_i,x_j)=x_i'x_j}, "poly2", "poly3", "poly4" are polynomial kernels based on  \eqn{k(x_i,x_j)=(x_i'x_j +1)^p} where \eqn{p} is the order.
 
 }
 \value{
