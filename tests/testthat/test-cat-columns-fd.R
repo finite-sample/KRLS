@@ -165,3 +165,16 @@ test_that("a binary-only contrast has the variance of the shrunk difference in m
                  shrink^2 * sigma2 * (1 / 12 + 1 / 12))
   }
 })
+
+test_that("projected first differences agree with the joint prediction covariance", {
+  d <- .cat_data(n = 40)
+  X <- d[c("g", "t", "x1")]
+  for (a in c("none", "nystrom")) {
+    f <- .fit(X, 7 * d$y + 10, c("g", "t"), approx = a, nystrom_m = 12,
+              landmark_seed = 7, sigma = 2, lambda = .3)
+    p <- predict(f, rbind(transform(X, t = 1), transform(X, t = 0)), se.fit = TRUE)
+    h <- rep(c(1, -1) / nrow(X), each = nrow(X))
+    v <- as.numeric(t(h) %*% p$vcov.fit %*% h)
+    expect_equal(as.numeric(f$var.avgderivatives[f$binaryindicator]), c(v, v))
+  }
+})
