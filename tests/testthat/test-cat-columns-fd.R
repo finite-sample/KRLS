@@ -150,3 +150,18 @@ test_that("tidy and autoplot work for X without column names", {
   skip_if_not_installed("ggplot2")
   expect_no_error(ggplot2::ggplot_build(autoplot.krls(fit)))
 })
+
+test_that("a binary-only contrast has the variance of the shrunk difference in means", {
+  d <- rep(0:1, each = 12)
+  y <- d + rep(c(-1, 1), 12)
+  for (a in c("none", "nystrom")) {
+    fit <- krls(cbind(d = d), y, cat_columns = integer(), approx = a,
+                landmarks = c(1, 13), lambda = .4, sigma = 2, print.level = 0)
+    # The raw means differ by one. The fitted difference scales both
+    # the estimate and its standard error by the same shrinkage factor.
+    shrink <- as.numeric(fit$avgderivatives)
+    sigma2 <- mean((y - fit$fitted)^2)
+    expect_equal(as.numeric(fit$var.avgderivatives),
+                 shrink^2 * sigma2 * (1 / 12 + 1 / 12))
+  }
+})

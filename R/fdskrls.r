@@ -29,9 +29,9 @@ fdskrls <-
       object$derivatives[,ct$proc]     <- outer(diffs, ct$sign)
       object$avgderivatives[,ct$proc]  <- est * ct$sign
       if (has_se && !is.null(object$var.avgderivatives)) {
-        # SE (multiply by sqrt2 to correct for using data twice )
-        se <- as.vector(sqrt(t(h)%*%pout$vcov.fit%*%h))*sqrt(2)
-        object$var.avgderivatives[,ct$proc] <- se^2
+        # The joint prediction covariance already includes both counterfactuals.
+        object$var.avgderivatives[,ct$proc] <-
+          as.numeric(crossprod(h, pout$vcov.fit %*% h))
       }
       object$binaryindicator[,ct$proc] <- TRUE
     }
